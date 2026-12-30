@@ -5,6 +5,7 @@ import type { CharacterInput } from '../lib/survey'
 import { currentWeekId } from '../lib/week'
 import type { Character, SurveyResponse } from '../types'
 import * as local from './localStore'
+import { notifyChange } from './notify'
 
 type Unsubscribe = () => void
 
@@ -67,7 +68,9 @@ export async function saveAccount(accountId: string, lineName: string): Promise<
 
 export async function saveCharacter(accountId: string, input: CharacterInput): Promise<string> {
   if (!isFirebaseConfigured) return local.saveCharacter(accountId, input)
-  return (await fb()).saveCharacter(accountId, input)
+  const id = await (await fb()).saveCharacter(accountId, input)
+  if (input.id) notifyChange()
+  return id
 }
 
 export async function deleteCharacter(
@@ -79,6 +82,7 @@ export async function deleteCharacter(
     return
   }
   await (await fb()).deleteCharacter(accountId, characterId)
+  notifyChange()
 }
 
 export async function saveResponse(
@@ -91,12 +95,14 @@ export async function saveResponse(
     return
   }
   await (await fb()).saveResponse(weekId, response)
+  notifyChange()
 }
 
 export async function deleteResponse(weekId: string, accountId: string): Promise<void> {
   if (weekId < currentWeekId()) throw new Error('這一週已經結束，請重新整理頁面')
   if (!isFirebaseConfigured) return local.deleteResponse(weekId, accountId)
-  return (await fb()).deleteResponse(weekId, accountId)
+  await (await fb()).deleteResponse(weekId, accountId)
+  notifyChange()
 }
 
 export function subscribePlan(

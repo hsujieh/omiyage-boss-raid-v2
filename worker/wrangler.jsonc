@@ -1,0 +1,18 @@
+{
+  "name": "omiyage-notify",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "NOTIFIER", "class_name": "Notifier" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Notifier"] }],
+  "vars": {
+    "FIREBASE_PROJECT_ID": "omiyage-boss-raid",
+    "GUILD_ID": "omiyage-v2",
+    "LIFF_ID": "2011790778-kNlR8fCn",
+    "ADMIN_USER_ID": "Ubfb6b3a1bd1fff6608c409c8d7f06d49",
+    "ALLOWED_ORIGIN": "https://hsujieh.github.io"
+  }
+}

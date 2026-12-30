@@ -15,10 +15,11 @@ import {
 } from '../lib/bosses'
 import { storedBosses } from '../lib/survey'
 import { screens } from '../router'
+import { isNotifyConfigured, sendTestNotice } from '../services/notify'
 import { saveBossSettings } from '../services/week'
 
 const router = useRouter()
-const { lineName, loggedIn } = useIdentity()
+const { lineName, loggedIn, fromLine } = useIdentity()
 const { weeks, loading, dataError } = useWeekData()
 
 const copy = (s: BossSettings): BossSettings =>
@@ -104,6 +105,22 @@ async function save() {
     error.value = e instanceof Error ? e.message : '儲存設定失敗'
   } finally {
     busy.value = false
+  }
+}
+
+const testing = ref(false)
+const notice = ref({ ok: false, text: '' })
+
+async function testNotice() {
+  testing.value = true
+  notice.value = { ok: false, text: '' }
+  try {
+    await sendTestNotice()
+    notice.value = { ok: true, text: '已送出，請查看 LINE' }
+  } catch (e) {
+    notice.value = { ok: false, text: e instanceof Error ? e.message : '測試通知發送失敗' }
+  } finally {
+    testing.value = false
   }
 }
 
@@ -202,6 +219,18 @@ onUnmounted(removeGuard)
         </div>
       </div>
     </form>
+
+    <section v-if="!loading && isNotifyConfigured" class="notice">
+      <div class="head"><h2>LINE 通知</h2></div>
+      <p class="muted tip">分團鎖定後有人做了會影響分團的變動，大約一分鐘後會用 LINE 通知你。</p>
+      <div class="notice-row">
+        <button type="button" class="btn btn-ghost" :disabled="testing || !fromLine" @click="testNotice">
+          {{ testing ? '發送中…' : '發送測試通知' }}
+        </button>
+        <span v-if="!fromLine" class="muted">請在正式站測試</span>
+        <span v-else-if="notice.text" :class="notice.ok ? 'ok' : 'err'" role="status">{{ notice.text }}</span>
+      </div>
+    </section>
   </main>
 </template>
 
@@ -409,6 +438,18 @@ h2 {
 
 .bar-actions .btn-primary {
   flex: 1;
+}
+
+.notice {
+  margin-top: 2rem;
+}
+
+.notice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
 }
 
 @media (max-width: 420px) {

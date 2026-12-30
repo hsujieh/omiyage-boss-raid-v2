@@ -43,3 +43,11 @@ npm run deploy
 - 刪除角色會把該角色從各週問卷移除
 
 Firebase 與 LINE 設定方式與 V1 相同，但 `VITE_GUILD_ID` 請用 `omiyage-v2`，且不要部署覆蓋 V1。
+
+## LINE 通知
+
+分團鎖定後有影響分團的變動，約一分鐘後由 `worker/` 的 Cloudflare Worker 推播給管理員。連續修改會合併成一則，同一項變動不重複通知，每天最多 20 則。
+
+- 前端設定 `VITE_NOTIFY_URL`
+- LINE 的 Channel access token 存在 Cloudflare secret `LINE_CHANNEL_ACCESS_TOKEN`，更換時執行 `cd worker && npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN`
+- 更新後端：`cd worker && npm install && npm run deploy`

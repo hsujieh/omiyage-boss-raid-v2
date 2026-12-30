@@ -1,0 +1,12 @@
+{
+  "name": "omiyage-notify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "wrangler": "^4.86.0"
+  }
+}

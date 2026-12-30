@@ -48,3 +48,12 @@ export async function startLineLogin(): Promise<void> {
     liff.login({ redirectUri: appBaseUrl() })
   }
 }
+
+export function lineAccessToken(): string {
+  if (!isLiffUsable) return ''
+  try {
+    return liff.getAccessToken() ?? ''
+  } catch {
+    return ''
+  }
+}

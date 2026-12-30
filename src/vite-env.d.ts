@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID?: string
   readonly VITE_GUILD_ID?: string
   readonly VITE_LIFF_ID?: string
+  readonly VITE_NOTIFY_URL?: string
 }
 
 interface ImportMeta {
